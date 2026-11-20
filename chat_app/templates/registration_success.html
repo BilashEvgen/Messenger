@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block links %}
+    <link rel="stylesheet" href="{{ url_for('chat.static', filename='css/reg_style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+{% endblock %}
+
+{% block content %}
+<div id="container">
+    <div class="page">
+        <button class="signin" type="button" onclick="window.location.href='/auth'">Увійти</button>
+
+        <div class="auth">
+            <div class="logo" role="img" aria-label="World IT"></div>
+
+            <h1 class="title title--success">Успіх</h1>
+
+            <p class="lead">
+                Ми надіслали вам електронний лист з магічним посиланням
+                для підтвердження вашого облікового запису.<br>
+                Будь ласка, перевірте свою поштову скриньку та натисніть на посилання.
+            </p>
+
+            <a class="btn-link" href="{{ mail_url }}" target="_blank" rel="noopener">Відкрити електронну пошту</a>
+
+            <div class="art" role="img" aria-label="Діти за комп'ютером, смайлики та повідомлення"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

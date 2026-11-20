@@ -106,4 +106,16 @@ body > main,
 }
 .page{padding-top:12px !important}
 .auth{display:block !important;margin:0 auto !important;height:auto !important}
-header{display:none}  
+header{display:none}
+
+/* ===== Сторінка «Успіх» і повідомлення про помилку ===== */
+.title--success{margin:24px 0 12px}
+.lead{margin:0 auto;max-width:426px;font-size:14px;line-height:24px;color:var(--text)}
+.btn-link{
+  display:block;width:296px;max-width:100%;height:30px;margin:26px auto 0;
+  border-radius:6px;background:var(--btn);color:#fff;
+  font:500 13px/30px "Inter",system-ui,sans-serif;text-align:center;text-decoration:none;
+}
+.btn-link:hover{background:#1a1a2e}
+.btn-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.error{margin:12px 0 0;font-size:13px;line-height:18px;color:#dc2626;text-align:left}

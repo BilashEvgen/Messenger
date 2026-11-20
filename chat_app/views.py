@@ -3,6 +3,7 @@ import flask
 import werkzeug.security
 from chat_app.models import User
 import flask_login
+from chat_app.mail import send_verification_email, render_verification_email
 
 from app.db import DATABASE
 import werkzeug
@@ -24,6 +25,24 @@ def render_chat():
     
     return flask.render_template("chat.html")
 
+WEBMAIL = {
+    "gmail.com": "https://mail.google.com/",
+    "googlemail.com": "https://mail.google.com/",
+    "ukr.net": "https://mail.ukr.net/",
+    "meta.ua": "https://webmail.meta.ua/",
+    "i.ua": "https://mail.i.ua/",
+    "outlook.com": "https://outlook.live.com/mail/",
+    "hotmail.com": "https://outlook.live.com/mail/",
+    "icloud.com": "https://www.icloud.com/mail",
+    "yahoo.com": "https://mail.yahoo.com/",
+}
+
+
+def get_mail_url(email):
+    domain = email.rsplit("@", 1)[-1].lower() if email else ""
+    return WEBMAIL.get(domain, "mailto:" + (email or ""))
+
+
 def render_reg():
     
     if flask_login.current_user.is_authenticated: 
@@ -31,47 +50,63 @@ def render_reg():
         
 
     if flask.request.method == "POST":
-        email = flask.request.form.get("email")
+        email = (flask.request.form.get("email") or "").strip().lower()
         password = flask.request.form.get("password")
-        confirm_password = flask.request.form.get("confirm_password")
         
-        if email and password and confirm_password:
-            
-            if password == confirm_password:
-                
-                password_hash = werkzeug.security.generate_password_hash(password)
-                
-                user = User(
-                    email = email, 
-                    password = password_hash
-                )
-                
-                DATABASE.session.add(user)
-                DATABASE.session.commit()
-                
-                return flask.redirect("/auth")
-            # Полина
-            else:
-                data = {
-                    "error": "Пароли не совпадают",
-                    "email": email,
-                    "password": password,
-                    "confirm_password": confirm_password
-                }
-                return flask.render_template("registration.html", **data)
-            
-        # Женя
-        else:
-            data = {
-                "error": "Заполните все поля",
-                "email": email,
-                "password": password,
-                "confirm_password": confirm_password
-            }
-            return flask.render_template("registration.html", **data)
+        if not (email and password):
+            return flask.render_template(
+                "registration.html",
+                error = "Заповніть усі поля",
+                email = email
+            )
+        
+        if User.query.filter_by(email = email).first():
+            return flask.render_template(
+                "registration.html",
+                error = "Користувач з такою поштою вже існує",
+                email = email
+            )
+        
+        # TODO: тут же підставити справжнє посилання підтвердження
+        try:
+            send_verification_email(email, verify_url = "#")
+        except Exception as error:
+            print(f"[mail] Не вдалося надіслати лист: {error}")
+            return flask.render_template(
+                "registration.html",
+                error = "Не вдалося надіслати лист. Перевірте пошту та спробуйте ще раз",
+                email = email
+            )
+        
+        password_hash = werkzeug.security.generate_password_hash(password)
+        
+        user = User(
+            email = email, 
+            password = password_hash
+        )
+        
+        DATABASE.session.add(user)
+        DATABASE.session.commit()
+        
+        flask.session["reg_email"] = email
+        
+        return flask.redirect("/reg/success")
     
     return flask.render_template("registration.html")
 
+
+def render_reg_success():
+    
+    email = flask.session.get("reg_email")
+    
+    # Без реєстрації сюди потрапити не можна
+    if not email:
+        return flask.redirect("/reg")
+    
+    return flask.render_template(
+        "registration_success.html",
+        mail_url = get_mail_url(email)
+    )
 
 def render_auth():
     
