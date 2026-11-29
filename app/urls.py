@@ -1,5 +1,5 @@
 from .settings import main_app
-from chat_app.views import render_reg, render_reg_success
+from chat_app.views import render_reg, render_reg_success, render_verify
 from chat_app.views import render_opened_chat
 from chat_app.views import render_chat
 from chat_app.views import render_auth, render_logout
@@ -20,6 +20,12 @@ main_app.add_url_rule(
 main_app.add_url_rule(
     rule = "/reg/success",
     view_func = render_reg_success
+)
+
+main_app.add_url_rule(
+    rule = "/verify/<token>",
+    endpoint = "verify_email",
+    view_func = render_verify
 )
 
 main_app.add_url_rule(

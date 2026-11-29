@@ -6,6 +6,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
 
+import dotenv
 import flask
 
 # Ілюстрація для листа (PNG, бо Gmail не показує SVG)
@@ -16,8 +17,8 @@ SUBJECT = "Перевірка пошти"
 # Налаштування пошти, з якої йдуть листи
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 465
-SMTP_USER = "bilash.jack@gmail.com"
-SMTP_PASSWORD = "mvocfikigcmuiauw"  # пароль застосунку Gmail
+# Логін і пароль застосунку Gmail беремо з файлу .env (SMTP_USER, SMTP_PASSWORD)
+dotenv.load_dotenv()
 MAIL_FROM_NAME = "World IT"
 
 PLAIN_TEXT = (
@@ -40,9 +41,13 @@ def render_verification_email(verify_url="#", art_src="cid:art"):
 def send_verification_email(to_email, verify_url="#"):
     host = SMTP_HOST
     port = SMTP_PORT
-    user = SMTP_USER
-    password = SMTP_PASSWORD
-    from_email = SMTP_USER
+    user = os.getenv("SMTP_USER")
+    password = os.getenv("SMTP_PASSWORD")
+    
+    if not (user and password):
+        raise RuntimeError("У файлі .env не задано SMTP_USER і SMTP_PASSWORD")
+    
+    from_email = user
     from_name = MAIL_FROM_NAME
 
     message = MIMEMultipart("related")
