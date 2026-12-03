@@ -1,0 +1,44 @@
+{% extends 'chat.html' %}
+
+{% block chats %}
+    <input type = "text", placeholder = "Пошук чатів...">
+    {% for chat in chats %}
+        <a href="/chat/{{ chat.id }}">{{ chat.title }}</a>
+    {% endfor %}
+{% endblock %}
+
+
+{% block scripts %}
+    <script src = "{{url_for('chat.static', filename ='js/config.js')}}"></script>
+    <script src = "{{url_for('chat.static', filename ='js/main.js')}}"></script>
+    <script src = "{{url_for('chat.static', filename ='js/opened_chat.js')}}"></script>
+{% endblock %}
+<!-- {% for chat in chats %}
+        <a href="/chat/{{ chat.id }}">{{ chat.title }}</a>
+    {% endfor %} -->
+
+
+
+<div class="chat-sidebar">
+  <div class="search-box">
+    <input id="chat-search" type="text" placeholder="Пошук чатів..." autocomplete="off">
+  </div>
+
+  <div class="own-chat-block">
+    <div class="own-chat-header">
+      <h3>Ваш чат</h3>
+      {% if own_chat %}
+        <button id="delete-chat" class="icon-btn" data-id="{{ own_chat.id }}" title="Видалити чат">🗑</button>
+      {% else %}
+        <button id="create-chat" class="icon-btn" title="Створити чат">Створити чат</button>
+      {% endif %}
+    </div>
+    {% if own_chat %}
+      {% with chats=[own_chat] %}{% include "_chat.html" %}{% endwith %}
+    {% endif %}
+  </div>
+
+  <div id="chat-list">
+    {% include "_chat_items.html" %}
+  </div>
+</div>

@@ -38,11 +38,338 @@ main{
 }
 
 #chat_container{
+    display: flex;
+    flex-direction: column;
     height: 100%;
     width: 33.3%;
     border: 1px solid black;
-    box-sizing: border-box; 
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: #fff;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
+
+/* ---------- Пошук ---------- */
+#chat_container .search-box{
+    padding: 12px 16px;
+}
+
+#chat_container input.chat-search{
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    /* зліва залишаємо місце під іконку лупи */
+    padding: 0 16px 0 42px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background-color: #f3f4f6;
+    background-image: url("../media/search.png");
+    background-repeat: no-repeat;
+    background-position: 14px center;
+    background-size: 16px 16px;
+    font-size: 15px;
+    outline: none;
+}
+
+#chat_container input.chat-search::placeholder{
+    color: #9ca3af;
+}
+
+#chat_container input.chat-search:focus{
+    border-color: #0a7cff;
+    background-color: #fff;
+}
+
+.chat-divider{
+    height: 1px;
+    background: #dbeafe;
+    flex-shrink: 0;
+}
+
+/* ---------- Ваш чат ---------- */
+
+.own-chat-block{
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 8px;
+}
+
+.own-chat-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 19px 12px 21px;
+}
+
+.own-chat-header h3{
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.icon-btn{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #0a7cff;
+    border-radius: 8px;
+    background: #fff;
+    color: #0a7cff;
+    cursor: pointer;
+}
+
+.icon-btn:hover{
+    background: #eff6ff;
+}
+
+.btn-create{
+    width: 100%;
+    height: 44px;
+    border: 1px solid #0a7cff;
+    border-radius: 6px;
+    background: #f3f4f6;
+    color: #0a7cff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.btn-create:hover{
+    background: #eff6ff;
+}
+
+/* Коли власного чату немає - показуємо лише кнопку створення */
+.own-chat-header.no-chat{
+    padding: 16px;
+}
+
+/* ---------- Контейнер окремого чату ---------- */
+.chat-item{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Власний чат: відступи 21px зліва / 23px справа (за макетом) */
+.own-chat-block .chat-item{
+    padding: 7px 23px 7px 21px;
+}
+
+/* Список чатів: відступи 5px зліва / 36px справа (за макетом) */
+#chat-list .chat-item{
+    padding: 7px 36px 7px 5px;
+}
+
+.chat-item:hover{
+    background: #f5f8ff;
+}
+
+.chat-icon{
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.chat-info{
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-row{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    line-height: 20px;
+}
+
+.chat-title{
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-meta{
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+/* Час останнього повідомлення (буде заповнено в наступних завданнях) */
+.chat-time{
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+/* Лічильник сповіщень (буде заповнено в наступних завданнях) */
+.chat-badge{
+    min-width: 21px;
+    height: 21px;
+    box-sizing: border-box;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: #0a7cff;
+    color: #fff;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-time:empty,
+.chat-badge:empty{
+    display: none;
+}
+
+/* Останнє повідомлення (буде заповнено в наступних завданнях) */
+.chat-last-message{
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: #6b7280;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-last-message:empty{
+    display: none;
+}
+
+.chat-empty{
+    padding: 16px;
+    color: #9ca3af;
+    text-align: center;
+}
+
+/* ---------- Модальні вікна ---------- */
+.chat-dialog{
+    border: none;
+    border-radius: 10px;
+    padding: 0;
+    width: 420px;
+    max-width: 92vw;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.chat-dialog::backdrop{
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.chat-dialog form{
+    width: auto;
+    height: auto;
+    padding: 20px 24px 24px;
+    gap: 0;
+    background: #fff;
+    border-radius: 10px;
+    align-items: stretch;
+    justify-content: flex-start;
+    box-sizing: border-box;
+}
+
+.dialog-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.chat-dialog h3{
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.dialog-close{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #374151;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.dialog-close:hover{
+    background: #f3f4f6;
+}
+
+.dialog-label{
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #374151;
+}
+
+.chat-dialog p{
+    margin: 0;
+    font-size: 14px;
+    color: #374151;
+}
+
+.chat-dialog input{
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+}
+
+.chat-dialog input:focus{
+    border-color: #0a7cff;
+}
+
+.dialog-error{
+    min-height: 18px;
+    margin-top: 6px !important;
+    color: #dc2626 !important;
+    font-size: 13px !important;
+}
+
+.dialog-actions{
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.dialog-actions button{
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-primary{ border: 1px solid #0a7cff; background: #0a7cff; color: #fff; }
+.btn-primary:hover{ background: #0069e0; }
+.btn-danger{ border: 1px solid #dc2626; background: #dc2626; color: #fff; }
+.btn-secondary{ border: 1px solid #0a7cff; background: #fff; color: #0a7cff; }
+.btn-secondary:hover{ background: #eff6ff; }
 
 #chat-field{
     width: 33.3%;

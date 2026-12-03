@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Messenger</title>
+    <title>Messendger</title>
     <link rel="stylesheet" href= "{{ url_for('static', filename='css/style.css')}}">
     {% block links %} 
     {% endblock %}
@@ -14,6 +14,7 @@
         <a href="/reg">Регістрація</a>
         <a href="/auth">Авторизація</a>
         {% if can_logout %}
+            <span class="current-user">{{ current_user.email }}</span>
             <a href="/logout">Вийти</a>
         {% endif %}
     </header>

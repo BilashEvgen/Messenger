@@ -1,4 +1,4 @@
-from chat_app.models import Chat
+from chat_app.models import Chat, Message
 import flask
 import werkzeug.security
 from chat_app.models import User
@@ -17,27 +17,154 @@ VERIFY_MAX_AGE = 60 * 10
 def verify_serializer():
     return URLSafeTimedSerializer(flask.current_app.secret_key, salt = VERIFY_SALT)
 
-
 def make_verify_url(user_id):
     token = verify_serializer().dumps(user_id)
     # _external=True - повне посилання (http://хост/verify/...) для листа
     return flask.url_for("verify_email", token = token, _external = True)
+
+def get_user_member_chats():
+    """Усі чати, учасником (або власником) яких є поточний користувач."""
+    user = flask_login.current_user
+    
+    chats = {chat.id: chat for chat in user.chats}
+    
+    for chat in Chat.query.filter_by(user_id = user.id).all():
+        chats[chat.id] = chat
+    
+    # Нові чати - зверху
+    return sorted(chats.values(), key = lambda chat: chat.id, reverse = True)
+
+
+def get_own_chat():
+    """Власний чат користувача (він може мати лише один)."""
+    return Chat.query.filter_by(user_id = flask_login.current_user.id).order_by(Chat.id).first()
+
+
+def get_chat_container_data():
+    """Дані для контейнера чатів: власний чат + чати, де користувач учасник."""
+    member_chats = get_user_member_chats()
+    own_chat = get_own_chat()
+    
+    return {
+        "own_chat": own_chat,
+        "chats": [chat for chat in member_chats if not (own_chat and chat.id == own_chat.id)],
+        "member_ids": {chat.id for chat in member_chats},
+        "show_empty": True
+    }
 
 
 def render_chat():
     
     if flask_login.current_user.is_authenticated:
         
-        chats = Chat.query.all()
-        
         data = {
             "can_logout": True,
-            "chats": chats
+            **get_chat_container_data()
         }
         
         return flask.render_template("chat.html", **data)
     
-    return flask.render_template("chat.html")
+    return flask.redirect("/auth")
+
+
+def search_chats():
+    """Пошук чатів за назвою. Повертає HTML-фрагмент зі списком чатів."""
+    
+    if not flask_login.current_user.is_authenticated:
+        return "", 401
+    
+    query = (flask.request.args.get("q") or "").strip()
+    data = get_chat_container_data()
+    
+    if query:
+        # Фільтруємо у Python, бо LIKE в SQLite не враховує регістр для кирилиці
+        query = query.casefold()
+        own_chat = data["own_chat"]
+        
+        data["chats"] = sorted(
+            [
+                chat for chat in Chat.query.all()
+                if query in (chat.title or "").casefold()
+                and not (own_chat and chat.id == own_chat.id)
+            ],
+            key = lambda chat: chat.id,
+            reverse = True
+        )
+    
+    return flask.render_template("chat_items.html", **data)
+
+
+def create_chat():
+    
+    if not flask_login.current_user.is_authenticated:
+        return flask.jsonify(error = "Потрібна авторизація"), 401
+    
+    user = flask_login.current_user._get_current_object()
+    
+    payload = flask.request.get_json(silent = True) or {}
+    title = (payload.get("title") or "").strip()
+    
+    if not title:
+        return flask.jsonify(error = "Введіть назву чату"), 400
+    
+    if len(title) > 50:
+        return flask.jsonify(error = "Назва занадто довга (максимум 50 символів)"), 400
+    
+    if get_own_chat():
+        return flask.jsonify(error = "Ви вже маєте власний чат"), 400
+    
+    chat = Chat(title = title, user_id = user.id)
+    
+    # Автор автоматично стає учасником свого чату
+    chat.users.append(user)
+    
+    DATABASE.session.add(chat)
+    DATABASE.session.commit()
+    
+    return flask.jsonify(id = chat.id, title = chat.title)
+
+
+def delete_chat(chat_id):
+    
+    if not flask_login.current_user.is_authenticated:
+        return flask.jsonify(error = "Потрібна авторизація"), 401
+    
+    chat = Chat.query.get(chat_id)
+    
+    if chat is None:
+        return flask.jsonify(error = "Чат не знайдено"), 404
+    
+    # Видалити чат може лише його власник
+    if chat.user_id != flask_login.current_user.id:
+        return flask.jsonify(error = "Ви не можете видалити цей чат"), 403
+    
+    # Повʼязані повідомлення видаляються каскадом, а звʼязки з учасниками - разом із чатом
+    DATABASE.session.delete(chat)
+    DATABASE.session.commit()
+    
+    return flask.jsonify(ok = True)
+
+
+def join_chat(chat_id):
+    
+    if not flask_login.current_user.is_authenticated:
+        return flask.jsonify(error = "Потрібна авторизація"), 401
+    
+    user = flask_login.current_user._get_current_object()
+    chat = Chat.query.get(chat_id)
+    
+    if chat is None:
+        return flask.jsonify(error = "Чат не знайдено"), 404
+    
+    if user not in chat.users:
+        chat.users.append(user)
+        DATABASE.session.commit()
+    
+    return flask.jsonify(id = chat.id)
+
+def get_mail_url(email):
+    domain = email.rsplit("@", 1)[-1].lower() if email else ""
+    return WEBMAIL.get(domain, "mailto:" + (email or ""))
 
 WEBMAIL = {
     "gmail.com": "https://mail.google.com/",
@@ -49,13 +176,11 @@ WEBMAIL = {
     "hotmail.com": "https://outlook.live.com/mail/",
     "icloud.com": "https://www.icloud.com/mail",
     "yahoo.com": "https://mail.yahoo.com/",
-}
-
+}   
 
 def get_mail_url(email):
     domain = email.rsplit("@", 1)[-1].lower() if email else ""
     return WEBMAIL.get(domain, "mailto:" + (email or ""))
-
 
 def render_reg():
     
@@ -92,20 +217,26 @@ def render_reg():
         DATABASE.session.add(user)
         DATABASE.session.commit()
         
+        verify_url = make_verify_url(user.id)
+        
         try:
-            send_verification_email(email, verify_url = make_verify_url(user.id))
+            send_verification_email(email, verify_url = verify_url)
         except Exception as error:
             print(f"[mail] Не вдалося надіслати лист: {error}")
             
-            # Лист не пішов - прибираємо користувача, щоб можна було спробувати ще раз
-            DATABASE.session.delete(user)
-            DATABASE.session.commit()
-            
-            return flask.render_template(
-                "registration.html",
-                error = "Не вдалося надіслати лист. Перевірте пошту та спробуйте ще раз",
-                email = email
-            )
+            if flask.current_app.debug:
+                # Під час розробки не блокуємо реєстрацію: посилання виводимо в консоль
+                print(f"[mail] Посилання для підтвердження: {verify_url}")
+            else:
+                # Лист не пішов - прибираємо користувача, щоб можна було спробувати ще раз
+                DATABASE.session.delete(user)
+                DATABASE.session.commit()
+                
+                return flask.render_template(
+                    "registration.html",
+                    error = "Не вдалося надіслати лист. Перевірте пошту та спробуйте ще раз",
+                    email = email
+                )
         
         flask.session["reg_email"] = email
         
@@ -149,7 +280,6 @@ def render_verify(token):
     # Перекидаємо на головну сторінку
     return flask.redirect("/")
 
-
 def render_auth():
     
     # flask_login.current_user - объект текущего пользователя
@@ -163,7 +293,8 @@ def render_auth():
     
     # проверяем тип запроса, получаем почту и пароль
     if flask.request.method == "POST":
-        email = flask.request.form.get("email")
+        # Пошту нормалізуємо так само, як під час реєстрації
+        email = (flask.request.form.get("email") or "").strip().lower()
         password = flask.request.form.get("password")
         
         if email and password:
@@ -215,28 +346,41 @@ def render_auth():
     return flask.render_template("auth.html")
 
 
+
 # redirect - обязательный return
 # render_template - обязательный return
 
 def render_logout():
-    
     flask_login.logout_user()
-
+    
     return flask.redirect("/auth")
 
 def render_opened_chat(chat_id):
     
+    if not flask_login.current_user.is_authenticated:
+        return flask.redirect("/auth")
+    
     chat = Chat.query.get(chat_id)
     
-    all_chats = Chat.query.all()
-    # Собрать словарь с чатом
-    if chat is None:
+    # Відкрити можна лише чат, учасником якого є користувач
+    if chat is None or chat.id not in {item.id for item in get_user_member_chats()}:
         return flask.redirect("/")
     
+    messages = Message.query.filter_by(chat_id = chat_id)
+    
     context = {
+        "can_logout": True,
         "id": chat.id,
         "title": chat.title,
-        "chats": all_chats
+        "messages": messages,
+        "members": [],
+        **get_chat_container_data()
     }
-    # Передать словарь на шаблон
+    
+    for user in chat.users:
+        context["members"].append({
+            "email": user.email,
+            "is_online": True
+        })
+        
     return flask.render_template("opened_chat.html", **context)

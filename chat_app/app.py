@@ -8,3 +8,15 @@ chat_app_blueprint = flask.Blueprint(
     template_folder = "templates",
     static_url_path = "/chat/static/"
 )
+
+online_users = {}
+
+
+"""
+online_users =  {
+    id_пользователя: {
+        sid_клиентов_пользователя,
+        sid_клиентов_пользователя
+    }
+}
+"""
