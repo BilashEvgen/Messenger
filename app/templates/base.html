@@ -9,6 +9,7 @@
     {% endblock %}
 </head>
 <body>
+    {% block header %}
     <header>
         <a href="/">Головна</a>
         <a href="/reg">Регістрація</a>
@@ -18,6 +19,7 @@
             <a href="/logout">Вийти</a>
         {% endif %}
     </header>
+    {% endblock %}
     
     <main>
         {% block content %} 

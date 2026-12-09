@@ -1,4 +1,5 @@
 from chat_app.models import Chat, Message
+import datetime
 import flask
 import werkzeug.security
 from chat_app.models import User
@@ -83,9 +84,7 @@ def search_chats():
         
         data["chats"] = sorted(
             [
-                chat for chat in Chat.query.all()
-                if query in (chat.title or "").casefold()
-                and not (own_chat and chat.id == own_chat.id)
+                chat for chat in Chat.query.all() if (chat.title or "").casefold().startswith(query) and not (own_chat and chat.id == own_chat.id)
             ],
             key = lambda chat: chat.id,
             reverse = True
@@ -373,14 +372,47 @@ def render_opened_chat(chat_id):
         "id": chat.id,
         "title": chat.title,
         "messages": messages,
-        "members": [],
         **get_chat_container_data()
     }
     
-    for user in chat.users:
-        context["members"].append({
-            "email": user.email,
-            "is_online": True
-        })
-        
     return flask.render_template("opened_chat.html", **context)
+
+
+def update_profile():
+    """Валідація та збереження налаштувань користувача."""
+    if not flask_login.current_user.is_authenticated:
+        return flask.jsonify(errors={"form": "Потрібна авторизація"}), 401
+
+    user = flask_login.current_user._get_current_object()
+    fields = ("first_name", "last_name", "username", "gender", "birth_date")
+    data = {name: flask.request.form.get(name, "").strip() for name in fields}
+    data["username"] = data["username"].lstrip("@")
+    errors = {name: "Заповніть це поле" for name in fields if not data[name]}
+
+    username = data["username"]
+    if username and any((other.username or "").casefold() == username.casefold()
+                        for other in User.query.filter(User.id != user.id)):
+        errors["username"] = "Це імʼя користувача вже зайняте"
+
+    if data["gender"] and data["gender"] not in ("male", "female"):
+        errors["gender"] = "Оберіть стать зі списку"
+
+    birth_date = None
+    if data["birth_date"]:
+        try:
+            birth_date = datetime.datetime.strptime(data["birth_date"], "%Y-%m-%d")
+            if birth_date.date() > datetime.date.today():
+                errors["birth_date"] = "Дата народження не може бути в майбутньому"
+        except ValueError:
+            errors["birth_date"] = "Некоректна дата"
+
+    if errors:
+        return flask.jsonify(errors=errors), 400
+
+    user.first_name = data["first_name"]
+    user.last_name = data["last_name"]
+    user.username = username
+    user.gender = data["gender"] == "male"  # True - чоловіча, False - жіноча
+    user.birth_date = birth_date
+    DATABASE.session.commit()
+    return flask.jsonify(ok=True)

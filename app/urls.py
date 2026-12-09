@@ -6,6 +6,7 @@ from chat_app.views import render_chat
 from chat_app.views import search_chats, create_chat, delete_chat, join_chat
 from chat_app.views import render_auth, render_logout
 from chat_app.views import render_reg_success, render_verify
+from chat_app.views import update_profile
 from chat_app.app import chat_app_blueprint
 
 
@@ -78,5 +79,10 @@ main_app.add_url_rule(
     methods = ["POST"]
 )
 
+
+main_app.add_url_rule(
+    rule="/profile", 
+    view_func=update_profile, 
+    methods=["POST"])
 
 main_app.register_blueprint(blueprint = chat_app_blueprint)

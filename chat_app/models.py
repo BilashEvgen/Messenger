@@ -1,3 +1,4 @@
+import datetime
 import flask_login
 from sqlalchemy import Constraint
 from app.db import DATABASE as DB
@@ -8,6 +9,7 @@ from app.db import DATABASE as DB
 # email - поле
 
 class User(DB.Model, flask_login.UserMixin):
+    __table_args__ = (DB.UniqueConstraint("username", name="uq_user_username"),)
     
     # Тип поля указываем первым
     id = DB.Column(DB.Integer, primary_key = True)
@@ -23,6 +25,24 @@ class User(DB.Model, flask_login.UserMixin):
     birth_date = DB.Column(DB.DateTime)
     avatar_path = DB.Column(DB.String)
     
+    # Чати, які створив користувач
+    own_chats = DB.relationship("Chat", back_populates="owner")
+
+    @property
+    def full_name(self):
+        return " ".join(filter(None, [self.first_name, self.last_name])) or self.username or self.email.split("@")[0]
+
+    @property
+    def initials(self):
+        return "".join(w[0] for w in self.full_name.split()[:2]).upper()
+
+    @property
+    def age(self):
+        if not self.birth_date:
+            return None
+        today, born = datetime.date.today(), self.birth_date
+        return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
     chats = DB.relationship(
         "Chat",
         back_populates = "users",
@@ -52,6 +72,8 @@ class Chat(DB.Model):
         DB.ForeignKey("user.id", name="fk_chat_user_id")
     )
     
+    owner = DB.relationship("User", back_populates="own_chats")
+    
     users = DB.relationship(
         "User",
         back_populates = "chats",
@@ -68,6 +90,7 @@ class Chat(DB.Model):
 class Message(DB.Model):
     id = DB.Column(DB.Integer, primary_key = True)
     content = DB.Column(DB.String)
+    created_at = DB.Column(DB.DateTime, default=datetime.datetime.now)
     
     user_id = DB.Column(
         DB.Integer, 

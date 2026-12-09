@@ -2,7 +2,7 @@
 {% set colors = ['#4da6ff', '#9b59b6', '#e74c3c', '#1abc9c', '#34495e', '#f39c12', '#2ecc71', '#e84393'] %}
 {% for chat in chats %}
     {% set is_member = chat.id in member_ids %}
-    <a class="chat-item" href="/chat/{{ chat.id }}"
+    <a class="chat-item{{ ' active' if id is defined and id == chat.id }}" href="/chat/{{ chat.id }}"
        data-id="{{ chat.id }}" data-title="{{ chat.title }}"
        data-member="{{ 'true' if is_member else 'false' }}">
 
@@ -14,13 +14,14 @@
                 <span class="chat-title">{{ chat.title }}</span>
                 <span class="chat-meta">
                     {# Час останнього повідомлення - буде в наступних завданнях #}
-                    <span class="chat-time"></span>
+                    {% set last = chat.messages|sort(attribute="id")|last if is_member and chat.messages else none %}
+                    <span class="chat-time">{{ last.created_at.strftime("%H:%M") if last and last.created_at else "" }}</span>
                     {# Лічильник сповіщень - буде в наступних завданнях #}
                     <span class="chat-badge"></span>
                 </span>
             </div>
             {# Останнє повідомлення - буде в наступних завданнях #}
-            <p class="chat-last-message"></p>
+            <p class="chat-last-message">{{ last.content if last else "" }}</p>
         </div>
     </a>
 {% endfor %}

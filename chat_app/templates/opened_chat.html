@@ -1,21 +1,22 @@
 {% extends 'chat.html' %}
 
 {% block messages %}
-    <h2>{{ title }}</h2>
-    <div id="message-container" class="message-container">
+    <div class="chat-head"><h2>{{ title }}</h2></div>
+    <div id="message-container">
         {% for message in messages %}
-            <p>{{ message.content }}</p>
+            {% set author = message.user %}
+            <div class="message{{ ' mine' if message.user_id == current_user.id }}">
+                <div class="avatar c{{ (message.user_id or 0) % 5 }}">{{ author.initials if author else '?' }}</div>
+                <div>
+                    <b>{{ author.full_name if author else 'Видалений користувач' }}</b>
+                    <time>{{ message.created_at.strftime('%H:%M') if message.created_at else '' }}</time>
+                    <p>{{ message.content }}</p>
+                </div>
+            </div>
         {% endfor %}
     </div>
-    
-    <div id='input-container' class="input-container">
-        <input id= 'input-field' type="text" placeholder="Введите текст">
-        <button id="send-button" type="button">Send</button>
+    <div id="input-container">
+        <input id="input-field" type="text" placeholder="Введіть повідомлення..." autocomplete="off">
+        <button id="send-button" type="button" aria-label="Надіслати">➤</button>
     </div>
-{% endblock %}
-
-{% block members_block %}
-    {% for member in members %}
-        <p>{{ member.email }} <span>{% if member.is_online %}🟢{% else %}🔴{% endif %}</span></p>
-    {% endfor %}
 {% endblock %}
