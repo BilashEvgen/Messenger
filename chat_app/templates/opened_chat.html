@@ -1,7 +1,12 @@
 {% extends 'chat.html' %}
 
 {% block messages %}
-    <div class="chat-head"><h2>{{ title }}</h2></div>
+    <div class="chat-head">
+        <h2>{{ title }}</h2>
+        <button id="search-button" type="button" aria-label="Пошук"><img src="{{ url_for('chat.static', filename='media/search.png') }}" alt=""></button>
+        <button id="tri_poin-button" type="button" aria-label="Чат"><img src="{{ url_for('chat.static', filename='media/tri_poin.png') }}" alt=""></button>
+
+    </div>
     <div id="message-container">
         {% for message in messages %}
             {% set author = message.user %}

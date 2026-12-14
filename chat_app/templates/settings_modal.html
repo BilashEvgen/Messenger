@@ -1,6 +1,7 @@
 <dialog id="settings-modal">
     <form id="settings-form" novalidate>
         <div class="row line"><h3>Налаштування</h3><button type="button" class="plain" data-close aria-label="Закрити">✕</button></div>
+        <!-- data-close — просто метка: settings.js находит все такие кнопки через modal.querySelectorAll("[data-close]") и вешает на них закрытие. -->
         <h4>Зображення профілю</h4>
         <div class="photo line">
             <div class="avatar big">{{ current_user.initials }}</div>
