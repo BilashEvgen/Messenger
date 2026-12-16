@@ -29,6 +29,11 @@ def send_members(chat):
     socketio_server.emit("display_status", {"chat_id": chat.id, "members": members},
                         to=f"room_of_group_{chat.id}")
 
+def remove_from_chat_room(user_id, chat):
+    """Прибирає користувача з кімнати чату і повідомляє тих, хто залишився."""
+    for sid in online_users.get(user_id, set()):
+        socketio_server.server.leave_room(sid, f"room_of_group_{chat.id}", namespace="/")
+    send_members(chat)
 
 @socketio_server.on("message")
 def handle_message_send(data):

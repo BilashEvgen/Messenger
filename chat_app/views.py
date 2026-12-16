@@ -5,6 +5,7 @@ import werkzeug.security
 from chat_app.models import User
 import flask_login
 from chat_app.mail import send_verification_email, render_verification_email
+from chat_app.sockets import remove_from_chat_room
 
 from app.db import DATABASE
 import werkzeug
@@ -160,6 +161,32 @@ def join_chat(chat_id):
         DATABASE.session.commit()
     
     return flask.jsonify(id = chat.id)
+
+def leave_chat(chat_id):
+    
+    if not flask_login.current_user.is_authenticated:
+        return flask.jsonify(error = "Потрібна авторизація"), 401
+    
+    user = flask_login.current_user._get_current_object()
+    chat = Chat.query.get(chat_id)
+    
+    if chat is None:
+        return flask.jsonify(error = "Чат не знайдено"), 404
+    
+    # Власник не може вийти зі свого чату, лише видалити його
+    if chat.user_id == user.id:
+        return flask.jsonify(error = "Власник не може вийти зі свого чату"), 400
+    
+    if user not in chat.users:
+        return flask.jsonify(error = "Ви не є учасником цього чату"), 400
+    
+    chat.users.remove(user)
+    DATABASE.session.commit()
+    
+    # Відключаємо всі вкладки користувача від кімнати та оновлюємо список учасників
+    remove_from_chat_room(user.id, chat)
+    
+    return flask.jsonify(ok = True)
 
 def get_mail_url(email):
     domain = email.rsplit("@", 1)[-1].lower() if email else ""
@@ -371,6 +398,7 @@ def render_opened_chat(chat_id):
         "can_logout": True,
         "id": chat.id,
         "title": chat.title,
+        "is_owner": chat.user_id == flask_login.current_user.id,
         "messages": messages,
         **get_chat_container_data()
     }

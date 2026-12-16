@@ -97,6 +97,36 @@
         }
     });
 
+    // ---------- Вихід з чату (кнопка з трьома крапками) ----------
+    const leaveButton = document.getElementById("tri_poin-button");
+    const leaveModal = document.getElementById("leave-modal");
+
+    // Кнопка є лише на сторінці відкритого чату
+    if (leaveButton) {
+        leaveButton.addEventListener("click", () => {
+            const isOwner = leaveButton.dataset.owner === "true";
+
+            document.getElementById("leave-title").textContent = leaveButton.dataset.title;
+            document.getElementById("leave-text").hidden = isOwner;
+            document.getElementById("leave-owner-text").hidden = !isOwner;
+            document.getElementById("leave-confirm").hidden = isOwner;
+            showError("leave-error", "");
+            leaveModal.showModal();
+        });
+
+        document.getElementById("leave-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const result = await postJson(`/chats/${leaveButton.dataset.id}/leave`);
+
+            if (result.ok) {
+                window.location.href = "/";
+            } else {
+                showError("leave-error", result.data.error || "Не вдалося вийти з чату");
+            }
+        });
+    }
+
     // ---------- Пошук чатів за назвою ----------
     let searchTimer = null;
     let searchRequestId = 0;
