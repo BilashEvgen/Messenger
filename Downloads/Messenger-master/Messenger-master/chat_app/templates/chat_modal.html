@@ -1,0 +1,81 @@
+{# Створення власного чату #}
+<dialog id="create-modal" class="chat-dialog">
+    <form id="create-form">
+        <div class="dialog-header">
+            <h3>Створити чат</h3>
+            <button type="button" class="dialog-close" data-close aria-label="Закрити">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <label for="chat-name" class="dialog-label">Назва чату</label>
+        <input id="chat-name" type="text" placeholder="Введіть назву чату" maxlength="50" autocomplete="off" required>
+        <p class="dialog-error" id="create-error"></p>
+
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" data-close>Скасувати</button>
+            <button type="submit" class="btn-primary">Створити</button>
+        </div>
+    </form>
+</dialog>
+
+{# Підтвердження видалення власного чату #}
+<dialog id="delete-modal" class="chat-dialog">
+    <form id="delete-form">
+        <div class="dialog-header">
+            <h3>Видалити чат?</h3>
+            <button type="button" class="dialog-close" data-close aria-label="Закрити">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <p>Чат «<span id="delete-title"></span>» і всі його повідомлення буде видалено назавжди.</p>
+        <p class="dialog-error" id="delete-error"></p>
+
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" data-close>Скасувати</button>
+            <button type="submit" class="btn-danger">Видалити</button>
+        </div>
+    </form>
+</dialog>
+
+{# Підтвердження входу до чату #}
+<dialog id="join-modal" class="chat-dialog">
+    <form id="join-form">
+        <div class="dialog-header">
+            <h3>Приєднатися до чату?</h3>
+            <button type="button" class="dialog-close" data-close aria-label="Закрити">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <p>Ви дійсно хочете увійти до чату «<span id="join-title"></span>»?</p>
+        <p class="dialog-error" id="join-error"></p>
+
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" data-close>Скасувати</button>
+            <button type="submit" class="btn-primary">Увійти</button>
+        </div>
+    </form>
+</dialog>
+
+{# Підтвердження виходу з чату #}
+<dialog id="leave-modal" class="chat-dialog">
+    <form id="leave-form">
+        <div class="dialog-header">
+            <h3>Вийти з чату?</h3>
+            <button type="button" class="dialog-close" data-close aria-label="Закрити">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <p id="leave-text">Ви дійсно хочете вийти з чату «<span id="leave-title"></span>»?</p>
+        <p id="leave-owner-text" hidden>Ви власник цього чату, тому не можете з нього вийти. Його можна лише видалити.</p>
+        <p class="dialog-error" id="leave-error"></p>
+
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" data-close>Скасувати</button>
+            <button type="submit" class="btn-danger" id="leave-confirm">Вийти</button>
+        </div>
+    </form>
+</dialog>
