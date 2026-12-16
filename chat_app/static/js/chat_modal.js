@@ -116,6 +116,75 @@
         searchTimer = setTimeout(() => searchChats(searchInput.value.trim()), 250);
     });
 
+    // ---------- Модалка пошуку повідомлень у відкритому чаті ----------
+    const messageContainer = document.getElementById("message-container");
+    const messageSearchButton = document.getElementById("search-button");
+    const messageSearchModal = document.getElementById("message-search-modal");
+
+    if (messageContainer && messageSearchButton && messageSearchModal) {
+        const messageSearchInput = document.getElementById("message-search-input");
+        const results = document.getElementById("message-search-results");
+
+        function addHighlighted(parent, text, query) {
+            const index = text.toLowerCase().indexOf(query);
+            parent.append(document.createTextNode(text.slice(0, index)));
+            const mark = document.createElement("mark");
+            mark.textContent = text.slice(index, index + query.length);
+            parent.append(mark, document.createTextNode(text.slice(index + query.length)));
+        }
+
+        function renderResults() {
+            const query = messageSearchInput.value.trim().toLowerCase();
+            results.replaceChildren();
+            if (!query) return;
+
+            let found = 0;
+            messageContainer.querySelectorAll(".message").forEach((message) => {
+                const text = message.querySelector("p").textContent;
+                if (!text.toLowerCase().includes(query)) return;
+                found++;
+
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = "search-result";
+
+                const author = document.createElement("b");
+                const name = message.querySelector("b");
+                const time = message.querySelector("time");
+                author.textContent = (name ? name.textContent : "") + " " + (time ? time.textContent : "");
+
+                const body = document.createElement("span");
+                addHighlighted(body, text, query);
+                item.append(author, body);
+
+                // Клік - закриваємо модалку й прокручуємо чат до повідомлення
+                item.addEventListener("click", () => {
+                    messageSearchModal.close();
+                    message.scrollIntoView({ block: "center" });
+                    message.classList.remove("flash");
+                    void message.offsetWidth;
+                    message.classList.add("flash");
+                });
+                results.append(item);
+            });
+
+            if (!found) {
+                const empty = document.createElement("p");
+                empty.className = "search-empty";
+                empty.textContent = "Нічого не знайдено";
+                results.append(empty);
+            }
+        }
+
+        messageSearchButton.addEventListener("click", () => {
+            messageSearchInput.value = "";
+            results.replaceChildren();
+            messageSearchModal.showModal();
+            messageSearchInput.focus();
+        });
+        messageSearchInput.addEventListener("input", renderResults);
+    }
+
     // ---------- Вхід до чату з результатів пошуку ----------
     let chatToJoin = null;
 
