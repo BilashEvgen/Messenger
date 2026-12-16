@@ -73,3 +73,25 @@
         <div id="message-search-results"></div>
     </form>
 </dialog>
+
+
+{# Підтвердження виходу з чату #}
+<dialog id="leave-modal" class="chat-dialog">
+    <form id="leave-form">
+        <div class="dialog-header">
+            <h3>Вийти з чату?</h3>
+            <button type="button" class="dialog-close" data-close aria-label="Закрити">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+
+        <p id="leave-text">Ви дійсно хочете вийти з чату «<span id="leave-title"></span>»?</p>
+        <p id="leave-owner-text" hidden>Ви власник цього чату, тому не можете з нього вийти. Його можна лише видалити.</p>
+        <p class="dialog-error" id="leave-error"></p>
+
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" data-close>Скасувати</button>
+            <button type="submit" class="btn-danger" id="leave-confirm">Вийти</button>
+        </div>
+    </form>
+</dialog>
