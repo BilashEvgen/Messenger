@@ -125,12 +125,29 @@
         const messageSearchInput = document.getElementById("message-search-input");
         const results = document.getElementById("message-search-results");
 
+        const BEFORE = 25, AFTER = 55, SHORT = 100;
+
+        // Короткий текст показуємо повністю (з переносами), довгий - фрагмент навколо збігу
         function addHighlighted(parent, text, query) {
             const index = text.toLowerCase().indexOf(query);
-            parent.append(document.createTextNode(text.slice(0, index)));
+            let start = 0, end = text.length;
+            if (text.length > SHORT) {
+                start = Math.max(0, index - BEFORE);
+                end = Math.min(text.length, index + query.length + AFTER);
+                // Не розрізаємо слова посередині
+                if (start > 0) {
+                    const space = text.indexOf(" ", start);
+                    if (space !== -1 && space < index) start = space + 1;
+                }
+                if (end < text.length) {
+                    const space = text.lastIndexOf(" ", end);
+                    if (space > index + query.length) end = space;
+                }
+            }
+            parent.append(document.createTextNode((start > 0 ? "… " : "") + text.slice(start, index)));
             const mark = document.createElement("mark");
             mark.textContent = text.slice(index, index + query.length);
-            parent.append(mark, document.createTextNode(text.slice(index + query.length)));
+            parent.append(mark, document.createTextNode(text.slice(index + query.length, end) + (end < text.length ? " …" : "")));
         }
 
         function renderResults() {
@@ -154,6 +171,7 @@
                 author.textContent = (name ? name.textContent : "") + " " + (time ? time.textContent : "");
 
                 const body = document.createElement("span");
+                body.className = "search-snippet";
                 addHighlighted(body, text, query);
                 item.append(author, body);
 
