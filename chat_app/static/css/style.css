@@ -356,6 +356,8 @@ details a{ position:absolute; right:0; top:40px; z-index:2; background:#fff; bor
 .message{ display:flex; gap:10px; padding:12px; border-radius:6px; font-size:14px; margin-bottom:8px; }
 .message.mine{ background:#eff6ff; }
 .message p{ margin:6px 0 0; overflow-wrap:anywhere; white-space:pre-wrap; }
+.message[hidden]{ display:none; }
+.message mark{ background:#fde68a; border-radius:2px; padding:0 1px; }
 time{ color:#9ca3af; font-size:11px; }
 #input-container{ display:flex; gap:10px; padding:12px 20px; border-top:1px solid #e5e7eb; }
 #input-field{ flex:1; border:0; border-radius:8px; background:#f3f4f6; padding:0 14px; height:34px; }
@@ -399,3 +401,13 @@ time{ color:#9ca3af; font-size:11px; }
 button:disabled{ opacity:.45; cursor:default; }
 
 @media (max-width:900px){ #participants-container{ display:none; } #chat_container{ width:260px; } }
+
+/* Модалка пошуку повідомлень */
+#message-search-results{ margin-top:12px; max-height:320px; overflow-y:auto; }
+.search-result{ display:block; width:100%; text-align:left; padding:8px 10px; border:0; border-radius:6px; background:none; cursor:pointer; font:inherit; font-size:14px; color:#374151; }
+.search-result:hover{ background:#f3f4f6; }
+.search-result b{ display:block; font-size:12px; color:#6b7280; margin-bottom:2px; }
+.search-result mark{ background:#fde68a; border-radius:2px; padding:0 1px; }
+.search-empty{ font-size:13px; color:#9ca3af; }
+.message.flash{ animation:flash 1.6s ease-out; }
+@keyframes flash{ from{ background:#fde68a; } to{ background:transparent; } }
