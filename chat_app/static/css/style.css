@@ -287,6 +287,8 @@ details a{ position:absolute; right:0; top:40px; z-index:2; background:#fff; bor
 }
 
 .dialog-label{
+    display: block;
+    padding: 8px 4px;
     margin-bottom: 8px;
     font-size: 13px;
     color: #374151;
@@ -345,7 +347,7 @@ details a{ position:absolute; right:0; top:40px; z-index:2; background:#fff; bor
 #chat-field{ flex:1; min-width:0; display:flex; flex-direction:column; }
 .chat-head{ height:54px; flex-shrink:0; display:flex; align-items:center; padding:0 20px; border-bottom:1px solid #e5e7eb; }
 #search-button,
-#tri_poin-button{ display: flex; align-items: center; justify-content: center; background: none; border: 0; padding: 0; cursor: pointer; }
+#tri_poin-button{ display: flex; align-items: center; justify-content: center; background: none; border: 0; padding: 0; cursor: pointer; margin: 5px 5px 5px 5px; }
 
 .chat-head h2{ margin: 0 auto 0 0; font-size: 16px; font-weight: 600; }
 #message-container{ flex:1; min-height:0; overflow-y:auto; padding:12px 20px; }
@@ -358,9 +360,10 @@ time{ color:#9ca3af; font-size:11px; }
 #input-container{ display:flex; gap:10px; padding:12px 20px; border-top:1px solid #e5e7eb; }
 #input-field{ flex:1; border:0; border-radius:8px; background:#f3f4f6; padding:0 14px; height:34px; }
 #send-button{ width:34px; border:0; border-radius:8px; background:#007bff; color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-#participants-container{ width:334px; flex-shrink:0; display:flex; flex-direction:column; border-left:1px solid #e5e7eb; min-height:0; }
-.users-head{ padding:12px 20px; border-bottom:1px solid #e5e7eb; }
-#users-count{ margin:4px 0 0; font-size:11px; color:#9ca3af; white-space:pre; }
+#participants-container{margin:0; width:334px; flex-shrink:0; display:flex; flex-direction:column; border-left:1px solid #e5e7eb; min-height:0;}
+.users-head{ padding:6.5px 20px; border-bottom:1px solid #e5e7eb; display:flex; flex-direction:column; gap:4px; flex-shrink:0; box-sizing:border-box;}
+.users-head h3{ margin:0; font-size:18px; line-height:1.2; }
+#users-count{ margin:0; display:flex; align-items:center; gap:16px; font-size:12px; line-height:1.2; color:#6b7280; white-space:nowrap; }
 #users-list{ flex:1; overflow-y:auto; }
 .user-row{ width:100%; display:flex; align-items:center; gap:10px; padding:6px 12px; border:0; background:none; cursor:pointer; font-size:13px; }
 .user-row:hover,.user-row:focus{ background:#eff6ff; }
@@ -399,13 +402,17 @@ button:disabled{ opacity:.45; cursor:default; }
 @media (max-width:900px){ #participants-container{ display:none; } #chat_container{ width:260px; } }
 
 /* Модалка пошуку повідомлень */
-#message-search-modal{ width:640px; }
-#message-search-results{ margin-top:12px; max-height:60vh; overflow-y:auto; }
-.search-snippet{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; white-space:pre-wrap; overflow-wrap:anywhere; }
-.search-result{ display:block; width:100%; text-align:left; padding:8px 10px; border:0; border-radius:6px; background:none; cursor:pointer; font:inherit; font-size:14px; color:#374151; }
-.search-result:hover{ background:#f3f4f6; }
-.search-result b{ display:block; font-size:12px; color:#6b7280; margin-bottom:2px; }
-.search-result mark{ background:#fde68a; border-radius:2px; padding:0 1px; }
-.search-empty{ font-size:13px; color:#9ca3af; }
+#message-search-panel{ flex-shrink:0; padding:10px 20px; border-bottom:1px solid #e5e7eb; background:#fff; }
+#message-search-panel[hidden]{ display:none; }
+.search-panel-row{ display:flex; gap:8px; align-items:center; }
+#message-search-input{ flex:1; border:0; border-radius:8px; background:#f3f4f6; padding:0 14px; height:34px; font:inherit; font-size:14px; }
+#message-search-close{ border:0; background:none; cursor:pointer; color:#6b7280; font-size:16px; }
+#message-search-counter{ font-size:13px; color:#6b7280; white-space:nowrap; min-width:48px; text-align:right; }
+#message-search-prev,#message-search-next,#message-search-close{ display:flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0; border:0; border-radius:50%; background:none; cursor:pointer; color:#6b7280; transition:background .15s,color .15s; }
+#message-search-prev:hover:not(:disabled),#message-search-next:hover:not(:disabled),#message-search-close:hover{ background:#eff6ff; color:#007bff; }
+#message-search-prev:disabled,#message-search-next:disabled{ color:#d1d5db; cursor:default; }
+.message mark{ background:#fde68a; border-radius:2px; padding:0 1px; color:inherit; }
+.message.search-current{ background:#fef9c3; box-shadow:inset 3px 0 0 #007bff; }
+.message.search-current mark{ background:#facc15; }
 .message.flash{ animation:flash 1.6s ease-out; }
 @keyframes flash{ from{ background:#fde68a; } to{ background:transparent; } }

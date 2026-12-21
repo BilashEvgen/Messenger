@@ -146,91 +146,107 @@
         searchTimer = setTimeout(() => searchChats(searchInput.value.trim()), 250);
     });
 
-    // ---------- Модалка пошуку повідомлень у відкритому чаті ----------
+    // ---------- Пошук повідомлень у відкритому чаті (панель під шапкою) ----------
     const messageContainer = document.getElementById("message-container");
     const messageSearchButton = document.getElementById("search-button");
-    const messageSearchModal = document.getElementById("message-search-modal");
+    const messageSearchPanel = document.getElementById("message-search-panel");
 
-    if (messageContainer && messageSearchButton && messageSearchModal) {
-        const messageSearchInput = document.getElementById("message-search-input");
-        const results = document.getElementById("message-search-results");
+    if (messageContainer && messageSearchButton && messageSearchPanel) {
+        const input = document.getElementById("message-search-input");
+        const counter = document.getElementById("message-search-counter");
+        const prevBtn = document.getElementById("message-search-prev");
+        const nextBtn = document.getElementById("message-search-next");
 
-        const BEFORE = 25, AFTER = 55, SHORT = 100;
+        let matches = [];   // повідомлення зі збігом, від старих до нових
+        let current = -1;
 
-        // Короткий текст показуємо повністю (з переносами), довгий - фрагмент навколо збігу
-        function addHighlighted(parent, text, query) {
-            const index = text.toLowerCase().indexOf(query);
-            let start = 0, end = text.length;
-            if (text.length > SHORT) {
-                start = Math.max(0, index - BEFORE);
-                end = Math.min(text.length, index + query.length + AFTER);
-                // Не розрізаємо слова посередині
-                if (start > 0) {
-                    const space = text.indexOf(" ", start);
-                    if (space !== -1 && space < index) start = space + 1;
-                }
-                if (end < text.length) {
-                    const space = text.lastIndexOf(" ", end);
-                    if (space > index + query.length) end = space;
-                }
-            }
-            parent.append(document.createTextNode((start > 0 ? "… " : "") + text.slice(start, index)));
-            const mark = document.createElement("mark");
-            mark.textContent = text.slice(index, index + query.length);
-            parent.append(mark, document.createTextNode(text.slice(index + query.length, end) + (end < text.length ? " …" : "")));
+        // Повертає тексту повідомлень первісний вигляд (без <mark>)
+        function clearMarks() {
+            messageContainer.querySelectorAll(".message p mark").forEach((mark) => mark.replaceWith(mark.textContent));
+            messageContainer.querySelectorAll(".message p").forEach((p) => p.normalize());
+            messageContainer.querySelectorAll(".message.search-current").forEach((m) => m.classList.remove("search-current"));
         }
 
-        function renderResults() {
-            const query = messageSearchInput.value.trim().toLowerCase();
-            results.replaceChildren();
-            if (!query) return;
-
-            let found = 0;
-            messageContainer.querySelectorAll(".message").forEach((message) => {
-                const text = message.querySelector("p").textContent;
-                if (!text.toLowerCase().includes(query)) return;
-                found++;
-
-                const item = document.createElement("button");
-                item.type = "button";
-                item.className = "search-result";
-
-                const author = document.createElement("b");
-                const name = message.querySelector("b");
-                const time = message.querySelector("time");
-                author.textContent = (name ? name.textContent : "") + " " + (time ? time.textContent : "");
-
-                const body = document.createElement("span");
-                body.className = "search-snippet";
-                addHighlighted(body, text, query);
-                item.append(author, body);
-
-                // Клік - закриваємо модалку й прокручуємо чат до повідомлення
-                item.addEventListener("click", () => {
-                    messageSearchModal.close();
-                    message.scrollIntoView({ block: "center" });
-                    message.classList.remove("flash");
-                    void message.offsetWidth;
-                    message.classList.add("flash");
-                });
-                results.append(item);
-            });
-
-            if (!found) {
-                const empty = document.createElement("p");
-                empty.className = "search-empty";
-                empty.textContent = "Нічого не знайдено";
-                results.append(empty);
+        // Підсвічуємо всі входження запиту у тексті повідомлення
+        function markText(p, query) {
+            const text = p.textContent;
+            const lower = text.toLowerCase();
+            const frag = document.createDocumentFragment();
+            let pos = 0, index;
+            while ((index = lower.indexOf(query, pos)) !== -1) {
+                frag.append(text.slice(pos, index));
+                const mark = document.createElement("mark");
+                mark.textContent = text.slice(index, index + query.length);
+                frag.append(mark);
+                pos = index + query.length;
             }
+            frag.append(text.slice(pos));
+            p.replaceChildren(frag);
+        }
+
+        function updateCounter() {
+            const has = matches.length > 0;
+            const query = input.value.trim();
+            counter.textContent = has ? `${current + 1} з ${matches.length}` : (query ? "Немає" : "");
+            prevBtn.disabled = nextBtn.disabled = !has;
+        }
+
+        // Перехід до збігу: виділяємо повідомлення в чаті й прокручуємо до нього
+        function goTo(index) {
+            if (!matches.length) return;
+            if (matches[current]) matches[current].classList.remove("search-current");
+            current = (index + matches.length) % matches.length;
+            const message = matches[current];
+            message.classList.add("search-current");
+            message.scrollIntoView({ block: "center", behavior: "smooth" });
+            updateCounter();
+        }
+
+        function search() {
+            clearMarks();
+            matches = [];
+            current = -1;
+            const query = input.value.trim().toLowerCase();
+            if (query) {
+                messageContainer.querySelectorAll(".message").forEach((message) => {
+                    const p = message.querySelector("p");
+                    if (!p.textContent.toLowerCase().includes(query)) return;
+                    markText(p, query);
+                    matches.push(message);
+                });
+            }
+            updateCounter();
+            // Як у Telegram: починаємо з найновішого збігу
+            if (matches.length) goTo(matches.length - 1);
+        }
+
+        function closePanel() {
+            messageSearchPanel.hidden = true;
+            input.value = "";
+            search();
         }
 
         messageSearchButton.addEventListener("click", () => {
-            messageSearchInput.value = "";
-            results.replaceChildren();
-            messageSearchModal.showModal();
-            messageSearchInput.focus();
+            if (messageSearchPanel.hidden) {
+                messageSearchPanel.hidden = false;
+                input.focus();
+            } else {
+                closePanel();
+            }
         });
-        messageSearchInput.addEventListener("input", renderResults);
+        document.getElementById("message-search-close").addEventListener("click", closePanel);
+        input.addEventListener("input", search);
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") closePanel();
+            // Enter - до старішого збігу, Shift+Enter - до новішого
+            if (event.key === "Enter") {
+                event.preventDefault();
+                goTo(current + (event.shiftKey ? 1 : -1));
+            }
+        });
+        prevBtn.addEventListener("click", () => goTo(current - 1));
+        nextBtn.addEventListener("click", () => goTo(current + 1));
+        updateCounter();
     }
 
     // ---------- Вхід до чату з результатів пошуку ----------
