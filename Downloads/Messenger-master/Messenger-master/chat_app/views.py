@@ -5,7 +5,7 @@ import werkzeug.security
 from chat_app.models import User
 import flask_login
 from chat_app.mail import send_verification_email, render_verification_email
-from chat_app.sockets import remove_from_chat_room
+from chat_app.sockets import remove_from_chat_room, disconnect_deleted_user
 
 from app.db import DATABASE
 import werkzeug
@@ -446,3 +446,31 @@ def update_profile():
     user.birth_date = birth_date
     DATABASE.session.commit()
     return flask.jsonify(ok=True)
+
+
+def delete_account():
+    """Видаляє акаунт поточного користувача разом з його власним чатом."""
+    if not flask_login.current_user.is_authenticated:
+        return flask.jsonify(error = "Потрібна авторизація"), 401
+
+    # Приймаємо лише JSON-запит: звичайна форма з чужого сайту так не може
+    if not flask.request.is_json:
+        return flask.jsonify(error = "Некоректний запит"), 400
+
+    user = flask_login.current_user._get_current_object()
+    user_id = user.id
+    # Чужі чати, де користувач був учасником
+    joined_chats = [chat for chat in user.chats if chat.user_id != user_id]
+
+    # Власні чати видаляються разом з повідомленнями
+    for chat in list(user.own_chats):
+        DATABASE.session.delete(chat)
+
+    flask_login.logout_user()
+    # Повідомлення в інших чатах лишаються (user_id стає NULL), участь у чатах прибирається
+    DATABASE.session.delete(user)
+    DATABASE.session.commit()
+
+    disconnect_deleted_user(user_id, joined_chats)
+
+    return flask.jsonify(ok = True)

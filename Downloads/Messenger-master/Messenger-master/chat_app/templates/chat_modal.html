@@ -59,6 +59,24 @@
     </form>
 </dialog>
 
+{# Підтвердження видалення акаунта #}
+<dialog id="delete-account-modal" class="chat-dialog">
+    <form id="delete-account-form">
+        <div class="dialog-header">
+            <h3>Видалити акаунт?</h3>
+            <button type="button" class="dialog-close" data-close aria-label="Закрити">✕</button>
+        </div>
+
+        <p>Акаунт і ваш чат з усіма повідомленнями в ньому буде видалено назавжди. Ваші повідомлення в інших чатах залишаться з підписом «Видалений користувач».</p>
+        <p class="dialog-error" id="delete-account-error"></p>
+
+        <div class="dialog-actions">
+            <button type="button" class="btn-secondary" data-close>Скасувати</button>
+            <button type="submit" class="btn-danger">Видалити</button>
+        </div>
+    </form>
+</dialog>
+
 {# Підтвердження виходу з чату #}
 <dialog id="leave-modal" class="chat-dialog">
     <form id="leave-form">

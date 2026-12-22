@@ -35,6 +35,14 @@ def remove_from_chat_room(user_id, chat):
         socketio_server.server.leave_room(sid, f"room_of_group_{chat.id}", namespace="/")
     send_members(chat)
 
+def disconnect_deleted_user(user_id, chats):
+    """Прибирає видаленого користувача з кімнат та оновлює списки учасників."""
+    for sid in online_users.pop(user_id, set()):
+        for chat in chats:
+            socketio_server.server.leave_room(sid, f"room_of_group_{chat.id}", namespace="/")
+    for chat in chats:
+        send_members(chat)
+
 @socketio_server.on("message")
 def handle_message_send(data):
     chat = get_member_chat(data.get("chat_id"))
