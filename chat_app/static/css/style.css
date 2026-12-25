@@ -416,3 +416,10 @@ button:disabled{ opacity:.45; cursor:default; }
 .message.search-current mark{ background:#facc15; }
 .message.flash{ animation:flash 1.6s ease-out; }
 @keyframes flash{ from{ background:#fde68a; } to{ background:transparent; } }
+
+/* ---------- Меню чату (три крапки) ---------- */
+.chat-menu-wrap{ position:relative; }
+.chat-menu{ position:absolute; top:100%; right:0; z-index:5; padding:4px; background:#fff; border:1px solid #e5e7eb; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,.12); }
+.chat-menu[hidden]{ display:none; }
+.chat-menu button{ white-space:nowrap; padding:8px 14px; border:0; border-radius:6px; background:none; font-size:14px; color:#dc2626; cursor:pointer; }
+.chat-menu button:hover{ background:#fef2f2; }

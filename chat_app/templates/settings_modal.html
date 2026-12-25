@@ -26,7 +26,7 @@
             <input id="birth_date" name="birth_date" type="date" value="{{ current_user.birth_date.strftime('%Y-%m-%d') if current_user.birth_date else '' }}">
         </div>
         <small data-error="birth_date"></small>
-        <div class="line top"><button type="button" class="plain" disabled><img src="{{ url_for('chat.static', filename='media/trash.png') }}" alt=""> Видалити аккаунт</button></div>
+        <div class="line top"><button id="delete-account" type="button" class="plain"><img src="{{ url_for('chat.static', filename='media/trash.png') }}" alt=""> Видалити аккаунт</button>
         <small data-error="form"></small>
         <div class="actions"><button type="button" class="outline" data-close>Скасувати</button><button type="submit" class="solid">Зберегти</button></div>
     </form>
