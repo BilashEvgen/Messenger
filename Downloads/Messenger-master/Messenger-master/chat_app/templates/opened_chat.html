@@ -1,0 +1,33 @@
+{% extends 'chat.html' %}
+
+{% block messages %}
+    <div class="chat-head">
+        <h2>{{ title }}</h2>
+        <button id="search-button" type="button" aria-label="Пошук"><img src="{{ url_for('chat.static', filename='media/search.png') }}" alt=""></button>
+        <div class="chat-menu-wrap">
+            <button id="tri_poin-button" type="button" aria-label="Меню чату" title="Меню чату" aria-expanded="false"
+            data-id="{{ id }}" data-title="{{ title }}" data-owner="{{ 'true' if is_owner else 'false' }}"><img src="{{ url_for('chat.static', filename='media/tri_poin.png') }}" alt=""></button>
+        <div id="chat-menu" class="chat-menu" hidden>
+            <button id="leave-menu-item" type="button">Вийти з чату</button>
+    </div>
+</div>
+
+    </div>
+    <div id="message-container">
+        {% for message in messages %}
+            {% set author = message.user %}
+            <div class="message{{ ' mine' if message.user_id == current_user.id }}">
+                <div class="avatar c{{ (message.user_id or 0) % 5 }}">{{ author.initials if author else '?' }}</div>
+                <div>
+                    <b>{{ author.full_name if author else 'Видалений користувач' }}</b>
+                    <time>{{ message.created_at.strftime('%H:%M') if message.created_at else '' }}</time>
+                    <p>{{ message.content }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <div id="input-container">
+        <input id="input-field" type="text" placeholder="Введіть повідомлення..." autocomplete="off">
+        <button id="send-button" type="button" aria-label="Надіслати">➤</button>
+    </div>
+{% endblock %}

@@ -1,0 +1,33 @@
+<dialog id="settings-modal">
+    <form id="settings-form" novalidate>
+        <div class="row line"><h3>Налаштування</h3><button type="button" class="plain" data-close aria-label="Закрити">✕</button></div>
+        <!-- data-close — просто метка: settings.js находит все такие кнопки через modal.querySelectorAll("[data-close]") и вешает на них закрытие. -->
+        <h4>Зображення профілю</h4>
+        <div class="photo line">
+            <div class="avatar big">{{ current_user.initials }}</div>
+            <button type="button" class="outline" disabled>⇄ Замінити</button>
+            <button type="button" class="outline" disabled>Видалити</button>
+        </div>
+        {% for name, label, value in [('first_name','Імʼя',current_user.first_name), ('last_name','Призвище',current_user.last_name), ('username','Імʼя користувача','@' ~ current_user.username if current_user.username else '')] %}
+            <label for="{{ name }}">{{ label }}</label>
+            <input id="{{ name }}" name="{{ name }}" value="{{ value or '' }}" maxlength="50">
+            <small data-error="{{ name }}"></small>
+        {% endfor %}
+        <label for="gender">Стать</label>
+        <select id="gender" name="gender">
+            <option value="" disabled {{ 'selected' if current_user.gender is none }}>Оберіть стать</option>
+            <option value="male" {{ 'selected' if current_user.gender is sameas true }}>Чоловіча</option>
+            <option value="female" {{ 'selected' if current_user.gender is sameas false }}>Жіноча</option>
+        </select>
+        <small data-error="gender"></small>
+        <label for="birth_date">Вік</label>
+        <div class="date-field">
+            <span>📅</span><span id="date-text"></span><span>⌄</span>
+            <input id="birth_date" name="birth_date" type="date" value="{{ current_user.birth_date.strftime('%Y-%m-%d') if current_user.birth_date else '' }}">
+        </div>
+        <small data-error="birth_date"></small>
+        <div class="line top"><button id="delete-account" type="button" class="plain"><img src="{{ url_for('chat.static', filename='media/trash.png') }}" alt=""> Видалити аккаунт</button></div>
+        <small data-error="form"></small>
+        <div class="actions"><button type="button" class="outline" data-close>Скасувати</button><button type="submit" class="solid">Зберегти</button></div>
+    </form>
+</dialog>
