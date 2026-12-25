@@ -103,7 +103,27 @@
 
     // Кнопка є лише на сторінці відкритого чату
     if (leaveButton) {
-        leaveButton.addEventListener("click", () => {
+        const chatMenu = document.getElementById("chat-menu");
+
+    function toggleMenu(open) {
+        chatMenu.hidden = !open;
+        leaveButton.setAttribute("aria-expanded", open);
+    }
+
+    // Три крапки лише відкривають або закривають меню
+    leaveButton.addEventListener("click", () => toggleMenu(chatMenu.hidden));
+
+    // Клік поза меню або Escape закривають його
+    document.addEventListener("click", (event) => {
+        if (!event.target.closest(".chat-menu-wrap")) toggleMenu(false);
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") toggleMenu(false);
+    });
+
+    // Вікно підтвердження з'являється після кліку «Вийти з чату»
+    document.getElementById("leave-menu-item").addEventListener("click", () => {
+        toggleMenu(false);
             const isOwner = leaveButton.dataset.owner === "true";
 
             document.getElementById("leave-title").textContent = leaveButton.dataset.title;
@@ -126,6 +146,24 @@
             }
         });
     }
+
+    // ---------- Видалення акаунта (з підтвердженням) ----------
+    document.getElementById("delete-account").addEventListener("click", () => {
+        showError("delete-account-error", "");
+        document.getElementById("delete-account-modal").showModal();
+    });
+
+    document.getElementById("delete-account-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const result = await postJson("/profile/delete");
+
+        if (result.ok) {
+            window.location.href = "/reg";
+        } else {
+            showError("delete-account-error", result.data.error || "Не вдалося видалити акаунт");
+        }
+    });
 
     // ---------- Пошук чатів за назвою ----------
     let searchTimer = null;
